@@ -3,7 +3,7 @@ function startJungle() {
   var errorBox = document.getElementById('error');
   function showError(msg) { errorBox.style.display = 'block'; errorBox.textContent = msg; }
   window.addEventListener('error', function (e) { showError('Something failed while growing the jungle: ' + (e.message || e.type)); });
-  window.addEventListener('unhandledrejection', function (e) { showError('Something failed while growing the jungle: ' + (e.reason && e.reason.message || e.reason)); });
+  window.addEventListener('unhandledrejection', function (e) { var m = e.reason && e.reason.message || e.reason; if (/pointer lock/i.test(String(m))) return; showError('Something failed while growing the jungle: ' + m); });
 
   /* ---------------- seeded rng + value noise ---------------- */
   function mulberry32(seed) {
@@ -1477,7 +1477,9 @@ function startJungle() {
       if (!AC) return;
       audio.ctx = new AC();
       audio.master = audio.ctx.createGain();
+      audio.muted = !!settings.muted;
       audio.master.gain.value = audio.muted ? 0 : 0.5;
+      els.muteBtn.textContent = audio.muted ? '🔇' : '🔊';
       audio.master.connect(audio.ctx.destination);
       // campfire crackle: filtered noise loop, gain set by proximity
       var len = audio.ctx.sampleRate * 2;
@@ -1529,6 +1531,72 @@ function startJungle() {
     else if (name === 'cricket') { tone(4200 + Math.random() * 600, 0.07, 'sine', 0.028); }
   }
 
+  /* ---------------- settings / difficulty / achievements ---------------- */
+  var settings = { quality: 'auto', sensitivity: 1, muted: false, difficulty: 'normal', name: '' };
+  try {
+    var savedSettings = JSON.parse(localStorage.getItem('jungle-survival-settings') || '{}');
+    ['quality','sensitivity','muted','difficulty','name'].forEach(function (k) {
+      if (savedSettings[k] !== undefined) settings[k] = savedSettings[k];
+    });
+  } catch (e) { /* private mode */ }
+  function saveSettings() {
+    try { localStorage.setItem('jungle-survival-settings', JSON.stringify(settings)); } catch (e) { /* ignore */ }
+  }
+  var DIFF = {
+    easy:   { drain: 0.7,  jagDmg: 8,  jagSpeed: 0.85, mult: 0.8 },
+    normal: { drain: 1,    jagDmg: 13, jagSpeed: 1,    mult: 1 },
+    hard:   { drain: 1.35, jagDmg: 19, jagSpeed: 1.2,  mult: 1.5 }
+  };
+  function diff() { return DIFF[settings.difficulty] || DIFF.normal; }
+  var ACHIEVEMENTS = [
+    { id: 'first_fire', icon: '🔥', name: 'First Flame', desc: 'Build your first campfire' },
+    { id: 'shelter', icon: '⛺', name: 'Roof Overhead', desc: 'Build a shelter' },
+    { id: 'cook', icon: '🍳', name: 'Jungle Chef', desc: 'Cook berries over a fire' },
+    { id: 'forager', icon: '🧺', name: 'Forager', desc: 'Gather 20 times in one run' },
+    { id: 'night_owl', icon: '🦉', name: 'Night Owl', desc: 'Survive your first night' },
+    { id: 'survivor', icon: '🏆', name: 'Three Nights', desc: 'Survive all 3 days' }
+  ];
+  var achievements = {};
+  try { achievements = JSON.parse(localStorage.getItem('jungle-survival-achievements') || '{}'); } catch (e) { achievements = {}; }
+  var achQueue = [], achShowing = false;
+  function unlock(id) {
+    if (achievements[id]) return;
+    achievements[id] = Date.now();
+    try { localStorage.setItem('jungle-survival-achievements', JSON.stringify(achievements)); } catch (e) { /* ignore */ }
+    var a = ACHIEVEMENTS.filter(function (x) { return x.id === id; })[0];
+    if (a) { achQueue.push(a); showNextAchievement(); renderAchievements(); }
+  }
+  function showNextAchievement() {
+    if (achShowing || !achQueue.length) return;
+    var a = achQueue.shift();
+    achShowing = true;
+    var el = document.getElementById('achToast');
+    el.textContent = a.icon + ' Achievement unlocked: ' + a.name;
+    el.hidden = false;
+    setTimeout(function () { el.hidden = true; achShowing = false; showNextAchievement(); }, 3400);
+  }
+  function renderAchievements() {
+    var panel = document.getElementById('achPanel');
+    var list = document.getElementById('achList');
+    var count = document.getElementById('achCount');
+    if (!panel || !list) return;
+    var got = ACHIEVEMENTS.filter(function (a) { return achievements[a.id]; }).length;
+    panel.hidden = false;
+    count.textContent = got + ' / ' + ACHIEVEMENTS.length;
+    list.innerHTML = ACHIEVEMENTS.map(function (a) {
+      var has = !!achievements[a.id];
+      return '<li class="' + (has ? 'got' : '') + '"><b>' + a.icon + ' ' + a.name + '</b>' + a.desc + '</li>';
+    }).join('');
+  }
+  function applyQuality() {
+    var dpr = window.devicePixelRatio || 1;
+    var ratio = settings.quality === 'low' ? 0.75
+      : settings.quality === 'high' ? Math.min(dpr, 2)
+      : (isSoftware ? 0.55 : Math.min(dpr, 1.5));
+    renderer.setPixelRatio(ratio);
+    onResize();
+  }
+
   /* ---------------- game state ---------------- */
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -1553,7 +1621,9 @@ function startJungle() {
    'invWood', 'invStone', 'invBerries', 'invLeaves', 'craftFire', 'craftShelter', 'eatBtn',
    'muteBtn', 'crosshair', 'prompt', 'toast', 'flash', 'hurtFlash', 'startScreen', 'endScreen',
    'startBtn', 'againBtn', 'joystick', 'stick', 'actionBtn', 'sprintBtn', 'startBest',
-   'endEyebrow', 'endTitle', 'endSub', 'endStats', 'endBest'].forEach(function (id) {
+   'endEyebrow', 'endTitle', 'endSub', 'endStats', 'endBest', 'pauseBtn', 'pauseScreen',
+   'resumeBtn', 'restartBtn', 'nameInput', 'endNameInput', 'submitScoreBtn', 'submitStatus',
+   'endScore', 'endBoard', 'endLbList', 'shareBtn', 'sensRange', 'sensVal', 'muteCheck'].forEach(function (id) {
     els[id] = document.getElementById(id);
   });
 
@@ -1568,9 +1638,12 @@ function startJungle() {
     el.classList.add('go');
   }
   function refreshBestUI() {
-    if (game.best > 0) {
+    var bestScore = 0;
+    try { bestScore = parseInt(localStorage.getItem('jungle-survival-best-score'), 10) || 0; } catch (e) { /* ignore */ }
+    if (game.best > 0 || bestScore > 0) {
       els.startBest.hidden = false;
-      els.startBest.textContent = 'Best: survived ' + game.best + (game.best === 1 ? ' day' : ' days');
+      els.startBest.textContent = 'Best: survived ' + game.best + (game.best === 1 ? ' day' : ' days') +
+        (bestScore > 0 ? ' · best score ' + bestScore.toLocaleString('en-IN') : '');
     }
   }
   refreshBestUI();
@@ -1619,9 +1692,19 @@ function startJungle() {
     shadowDirty = true;
     refreshHUD();
   }
+  function lockPointer() {
+    if (isTouch || !renderer.domElement.requestPointerLock) return;
+    try {
+      var pr = renderer.domElement.requestPointerLock();
+      if (pr && pr.catch) pr.catch(function () { /* drag-look still works */ });
+    } catch (e) { /* drag-look still works */ }
+  }
   function startGame() {
     initAudio();
+    if (els.nameInput && els.nameInput.value.trim()) { settings.name = els.nameInput.value.trim().slice(0, 20); saveSettings(); }
+    game.submitted = false;
     resetGame();
+    els.pauseScreen.hidden = true;
     game.state = 'playing';
     els.startScreen.hidden = true;
     els.endScreen.hidden = true;
@@ -1629,9 +1712,7 @@ function startJungle() {
     els.crosshair.hidden = false;
     if (isTouch) { els.joystick.hidden = false; els.actionBtn.hidden = false; els.sprintBtn.hidden = false; }
     toast('Survive 3 days. Gather wood + stone and build a fire before dark.', performance.now() / 1000);
-    if (!isTouch && renderer.domElement.requestPointerLock) {
-      try { renderer.domElement.requestPointerLock(); } catch (e) { /* drag-look still works */ }
-    }
+    lockPointer();
   }
   function endGame(won) {
     game.state = won ? 'won' : 'lost';
@@ -1651,6 +1732,25 @@ function startJungle() {
       'Gathered <strong>' + game.gathered + '</strong> · Campfires <strong>' + game.firesBuilt +
       '</strong> · Shelters <strong>' + game.sheltersBuilt + '</strong>';
     els.endBest.textContent = game.best > 0 ? 'Best: survived ' + game.best + (game.best === 1 ? ' day' : ' days') : '';
+    game.lastResult = {
+      days: daysSurvived, seconds: Math.floor(game.elapsed), won: won,
+      difficulty: settings.difficulty
+    };
+    game.lastScore = window.JungleLeaderboard
+      ? window.JungleLeaderboard.scoreFor(daysSurvived, game.elapsed, won, settings.difficulty)
+      : Math.round((daysSurvived * 1000 + Math.floor(game.elapsed) + (won ? 5000 : 0)) * diff().mult);
+    try {
+      var prevBestScore = parseInt(localStorage.getItem('jungle-survival-best-score'), 10) || 0;
+      if (game.lastScore > prevBestScore) localStorage.setItem('jungle-survival-best-score', String(game.lastScore));
+    } catch (e) { /* ignore */ }
+    els.endScore.textContent = 'Score ' + game.lastScore.toLocaleString('en-IN') +
+      (settings.difficulty !== 'normal' ? ' (' + settings.difficulty + ' ' + diff().mult + '×)' : '');
+    if (els.endNameInput) els.endNameInput.value = settings.name || '';
+    els.submitStatus.textContent = '';
+    els.submitScoreBtn.disabled = false;
+    els.submitScoreBtn.textContent = 'Submit score';
+    els.endBoard.hidden = true;
+    if (won) unlock('survivor');
     els.hud.hidden = true;
     els.crosshair.hidden = true;
     els.prompt.hidden = true;
@@ -1665,12 +1765,130 @@ function startJungle() {
   els.startBtn.addEventListener('click', startGame);
   els.againBtn.addEventListener('click', startGame);
 
+  /* pause + settings */
+  function pauseGame() {
+    if (game.state !== 'playing') return;
+    game.state = 'paused';
+    els.pauseScreen.hidden = false;
+    els.prompt.hidden = true;
+    if (document.exitPointerLock) document.exitPointerLock();
+  }
+  function resumeGame() {
+    if (game.state !== 'paused') return;
+    game.state = 'playing';
+    els.pauseScreen.hidden = true;
+    lockPointer();
+  }
+  els.pauseBtn.addEventListener('click', pauseGame);
+  els.resumeBtn.addEventListener('click', resumeGame);
+  els.restartBtn.addEventListener('click', startGame);
+  document.addEventListener('pointerlockchange', function () {
+    if (game.state === 'playing' && !document.pointerLockElement && !isTouch && game.lockedOnce) pauseGame();
+    if (document.pointerLockElement) game.lockedOnce = true;
+  });
+  function segWire(id, attr, apply) {
+    var seg = document.getElementById(id);
+    if (!seg) return;
+    seg.querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        seg.querySelectorAll('button').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-pressed', 'true');
+        apply(btn.getAttribute(attr));
+      });
+    });
+  }
+  function segSet(id, attr, value) {
+    var seg = document.getElementById(id);
+    if (!seg) return;
+    seg.querySelectorAll('button').forEach(function (btn) {
+      var on = btn.getAttribute(attr) === value;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  segWire('diffSeg', 'data-diff', function (v) { settings.difficulty = v; saveSettings(); });
+  segWire('qualitySeg', 'data-quality', function (v) { settings.quality = v; saveSettings(); applyQuality(); });
+  segSet('diffSeg', 'data-diff', settings.difficulty);
+  segSet('qualitySeg', 'data-quality', settings.quality);
+  if (els.nameInput) els.nameInput.value = settings.name || '';
+  if (els.sensRange) {
+    els.sensRange.value = settings.sensitivity;
+    els.sensVal.textContent = Number(settings.sensitivity).toFixed(1) + '×';
+    els.sensRange.addEventListener('input', function () {
+      settings.sensitivity = parseFloat(els.sensRange.value) || 1;
+      els.sensVal.textContent = settings.sensitivity.toFixed(1) + '×';
+      saveSettings();
+    });
+  }
+  if (els.muteCheck) {
+    els.muteCheck.checked = !!settings.muted;
+    els.muteCheck.addEventListener('change', function () {
+      if (!!settings.muted !== els.muteCheck.checked) toggleMute();
+    });
+  }
+  renderAchievements();
+
+  /* leaderboard submit + share */
+  var lastSubmitAt = 0;
+  els.submitScoreBtn.addEventListener('click', function () {
+    if (!game.lastResult || game.submitted) return;
+    var name = (els.endNameInput.value || '').trim();
+    if (name.length < 2) { els.submitStatus.textContent = 'Enter a name (2-20 characters) first.'; els.endNameInput.focus(); return; }
+    if (Date.now() - lastSubmitAt < 15000) { els.submitStatus.textContent = 'Wait a few seconds between submissions.'; return; }
+    settings.name = name.slice(0, 20); saveSettings();
+    if (els.nameInput) els.nameInput.value = settings.name;
+    els.submitScoreBtn.disabled = true;
+    els.submitScoreBtn.textContent = 'Submitting…';
+    window.JungleLeaderboard.submitScore({
+      player_name: settings.name,
+      days_survived: game.lastResult.days,
+      survived_seconds: game.lastResult.seconds,
+      won: game.lastResult.won,
+      difficulty: game.lastResult.difficulty
+    }).then(function (data) {
+      lastSubmitAt = Date.now();
+      game.submitted = true;
+      els.submitScoreBtn.textContent = 'Score submitted ✓';
+      els.submitStatus.textContent = data.rank
+        ? 'You are #' + data.rank + ' on the leaderboard.'
+        : 'Score saved.';
+      els.endBoard.hidden = false;
+      els.endLbList.innerHTML = window.JungleLeaderboard.renderRows(data.top || [], data.entry && data.entry.id);
+    }).catch(function (err) {
+      els.submitScoreBtn.disabled = false;
+      els.submitScoreBtn.textContent = 'Submit score';
+      els.submitStatus.textContent = 'Could not submit: ' + err.message;
+    });
+  });
+  els.shareBtn.addEventListener('click', function () {
+    var r = game.lastResult || { days: 0, won: false };
+    var text = (r.won
+      ? 'I survived all 3 days in Jungle Survival 🏆'
+      : 'I survived ' + r.days + (r.days === 1 ? ' day' : ' days') + ' in Jungle Survival 🌴') +
+      ' Score: ' + (game.lastScore || 0).toLocaleString('en-IN') +
+      '. Think you can last longer? https://jungle-survival-cyan.vercel.app';
+    function done() { els.shareBtn.textContent = 'Copied ✓'; setTimeout(function () { els.shareBtn.textContent = 'Share score'; }, 2200); }
+    if (navigator.share) {
+      navigator.share({ title: 'Jungle Survival', text: text }).catch(function () { /* user cancelled */ });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { els.submitStatus.textContent = text; });
+    } else {
+      els.submitStatus.textContent = text;
+    }
+  });
+
   /* ---------------- input ---------------- */
   var keys = {};
   var joy = { active: false, id: null, x: 0, y: 0 };
   var touchSprint = false;
   window.addEventListener('keydown', function (ev) {
     keys[ev.code] = true;
+    if (ev.code === 'Escape' || ev.code === 'KeyP') {
+      if (game.state === 'playing') pauseGame();
+      else if (game.state === 'paused') resumeGame();
+      return;
+    }
     if (game.state === 'playing') {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(ev.code) >= 0) ev.preventDefault();
       if (ev.code === 'KeyE') doInteract();
@@ -1689,22 +1907,20 @@ function startJungle() {
     if (game.state !== 'playing') return;
     lookPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     try { el2.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
-    if (!isTouch && document.pointerLockElement !== el2 && el2.requestPointerLock) {
-      try { el2.requestPointerLock(); } catch (e) { /* ignore */ }
-    }
+    if (!isTouch && document.pointerLockElement !== el2) lockPointer();
   });
   el2.addEventListener('pointermove', function (ev) {
     if (game.state !== 'playing') return;
     if (document.pointerLockElement === el2) {
-      player.yaw -= ev.movementX * 0.0021;
-      player.pitch = clamp(player.pitch - ev.movementY * 0.0021, -1.25, 1.25);
+      player.yaw -= ev.movementX * 0.0021 * settings.sensitivity;
+      player.pitch = clamp(player.pitch - ev.movementY * 0.0021 * settings.sensitivity, -1.25, 1.25);
       return;
     }
     if (!lookPointers.has(ev.pointerId)) return;
     var prev = lookPointers.get(ev.pointerId);
     lookPointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    player.yaw -= (ev.clientX - prev.x) * 0.0042;
-    player.pitch = clamp(player.pitch - (ev.clientY - prev.y) * 0.0042, -1.25, 1.25);
+    player.yaw -= (ev.clientX - prev.x) * 0.0042 * settings.sensitivity;
+    player.pitch = clamp(player.pitch - (ev.clientY - prev.y) * 0.0042 * settings.sensitivity, -1.25, 1.25);
   });
   function endLook(ev) { lookPointers.delete(ev.pointerId); }
   el2.addEventListener('pointerup', endLook);
@@ -1747,6 +1963,8 @@ function startJungle() {
   });
   function toggleMute() {
     audio.muted = !audio.muted;
+    settings.muted = audio.muted; saveSettings();
+    if (els.muteCheck) els.muteCheck.checked = audio.muted;
     if (audio.master) audio.master.gain.value = audio.muted ? 0 : 0.5;
     els.muteBtn.textContent = audio.muted ? '🔇' : '🔊';
     els.muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
@@ -1821,6 +2039,7 @@ function startJungle() {
     } else if (p.kind === 'cook') {
       game.inv.berries--;
       game.hunger = clamp(game.hunger + 38, 0, 100);
+      unlock('cook');
       game.health = clamp(game.health + 3, 0, 100);
       sfx('eat');
       toast('Cooked berries over the fire. Much better.', now);
@@ -1833,6 +2052,7 @@ function startJungle() {
       var it = p.item;
       it.readyAt = now + 55; // regrows / replenishes
       game.gathered++;
+      if (game.gathered >= 20) unlock('forager');
       if (it.kind === 'berries') {
         game.inv.berries += 3;
         if (it.berries) it.berries.visible = false;
@@ -1883,6 +2103,7 @@ function startJungle() {
     game.inv.stone -= 2;
     buildCampfire(spot.x, spot.z);
     game.firesBuilt++;
+    unlock('first_fire');
     sfx('craft');
     flashEl(els.flash);
     toast('Campfire built. Stay near it at night — and keep it fed.', now);
@@ -1904,6 +2125,7 @@ function startJungle() {
     game.inv.leaves -= 4;
     buildShelter(spot.x, spot.z, player.yaw + Math.PI);
     game.sheltersBuilt++;
+    unlock('shelter');
     sfx('craft');
     flashEl(els.flash);
     toast('Shelter built. Rest near it to recover health.', now);
@@ -1984,19 +2206,19 @@ function startJungle() {
       predator.lungeAt = Math.max(predator.lungeAt, now + 3);
     } else if (now >= predator.lungeAt && dist < 21) {
       // lunge
-      vx = ux * 13.5; vz = uz * 13.5;
+      vx = ux * 13.5 * diff().jagSpeed; vz = uz * 13.5 * diff().jagSpeed;
       if (dist < 3.1 && now >= predator.hitCooldown) {
         predator.hitCooldown = now + 2.6;
         predator.lungeAt = now + 5 + rand() * 4;
         game.predatorHits++;
         predator.x -= ux * 5; predator.z -= uz * 5;
-        hurt(13, 'The jaguar slashes you! Run for the fire!', now);
+        hurt(diff().jagDmg, 'The jaguar slashes you! Run for the fire!', now);
         sfx('growl');
       } else if (dist > 23) {
         predator.lungeAt = now + 2;
       }
     } else {
-      var stalkSpeed = dist > 17 ? 6.4 : 3.1;
+      var stalkSpeed = (dist > 17 ? 6.4 : 3.1) * diff().jagSpeed;
       vx = ux * stalkSpeed + -uz * predator.circleDir * 1.5;
       vz = uz * stalkSpeed + ux * predator.circleDir * 1.5;
       if (dist < 6.5) { vx = -ux * 2.4; vz = -uz * 2.4; } // keeps its distance until the lunge
@@ -2045,6 +2267,7 @@ function startJungle() {
     toast(msg, now);
   }
   function updateGame(dt, now, rawDt) {
+    if (game.state === 'paused') return;
     updateFires(dt, now);
     updateSnakes(dt, now);
     // fireflies drift
@@ -2073,6 +2296,7 @@ function startJungle() {
       game.day++;
       game.warnFlags = {};
       if (game.day >= 4) { setDayLighting(0.02); endGame(true); return; }
+      unlock('night_owl');
       toast('Dawn of day ' + game.day + '. ' + (4 - game.day) + ' more night' + (4 - game.day === 1 ? '' : 's') + ' to survive.', now);
       sfx('bird');
     }
@@ -2085,8 +2309,8 @@ function startJungle() {
 
     /* survival stats */
     var sprinting = false;
-    game.hunger = clamp(game.hunger - rawDt * 0.30, 0, 100);
-    game.thirst = clamp(game.thirst - rawDt * 0.44, 0, 100);
+    game.hunger = clamp(game.hunger - rawDt * 0.30 * diff().drain, 0, 100);
+    game.thirst = clamp(game.thirst - rawDt * 0.44 * diff().drain, 0, 100);
     if (game.hunger <= 0) { game.health -= rawDt * 1.15; warnOnce('starve', 'You are starving — eat berries (Q) or cook them at a fire.', now); }
     else if (game.hunger < 24) warnOnce('hungry', 'Hunger is low. Berry bushes glow red.', now);
     if (game.thirst <= 0) { game.health -= rawDt * 1.5; warnOnce('dehydrate', 'You are dehydrating — get to the river and drink (E).', now); }
@@ -2144,7 +2368,7 @@ function startJungle() {
 
   var camTarget = new THREE.Vector3(4, 3, 2);
   function placeCamera(now) {
-    if (game.state === 'playing' || game.state === 'won' || game.state === 'lost') {
+    if (game.state === 'playing' || game.state === 'paused' || game.state === 'won' || game.state === 'lost') {
       var groundY = Math.max(heightAt(player.x, player.z), 0.05);
       var eyeTarget = groundY + 1.7;
       player.eyeSmooth = lerp(player.eyeSmooth || eyeTarget, eyeTarget, 0.16);
@@ -2177,7 +2401,8 @@ function startJungle() {
   window.JungleSurvival = {
     game: game, player: player, predator: predator, fires: fires, shelters: shelters,
     interactables: interactables, heightAt: heightAt, walkable: walkable,
-    start: startGame, interact: doInteract, eat: eatBerry,
+    start: startGame, interact: doInteract, eat: eatBerry, pause: pauseGame, resume: resumeGame,
+    settings: settings, achievements: achievements, unlock: unlock,
     craftFire: craftCampfire, craftShelter: craftShelter,
     teleport: function (x, z) { player.x = x; player.z = z; player.eyeSmooth = Math.max(heightAt(x, z), 0.05) + 1.7; },
     setDayTime: function (t) { game.dayTime = t; setDayLighting(t); },
@@ -2233,6 +2458,7 @@ function startJungle() {
   }
   window.addEventListener('resize', onResize);
   onResize();
+  applyQuality();
   setDayLighting(game.dayTime);
   refreshHUD();
 
@@ -2256,8 +2482,9 @@ function startJungle() {
     if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
     frameCount++;
     try {
-      if (!isSoftware || frameCount % 10 === 1) renderReflection();
-      if (isSoftware) renderer.render(scene, camera);
+      var lowQ = settings.quality === 'low';
+      if ((!isSoftware && !lowQ) || frameCount % 10 === 1) renderReflection();
+      if (isSoftware || lowQ) renderer.render(scene, camera);
       else composer.render();
     } catch (err) {
       showError('The jungle hit a rendering problem: ' + err.message);

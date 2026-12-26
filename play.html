@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07130b" />
+<title>Play Jungle Survival — Survive 3 Days</title>
+<meta name="description" content="Play Jungle Survival free in your browser: first-person survival in a realistic code-only 3D jungle. Gather, craft a campfire, survive three nights, top the leaderboard." />
+<link rel="canonical" href="https://jungle-survival-cyan.vercel.app/play.html" />
+<link rel="icon" href="assets/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Play Jungle Survival — Survive 3 Days" />
+<meta property="og:description" content="Lost in a realistic 3D jungle. Build a fire before dark — something hunts at night." />
+<meta property="og:image" content="https://jungle-survival-cyan.vercel.app/assets/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div id="scene" aria-label="First-person 3D jungle survival game: dense rainforest, a river, ancient stone ruins and a campfire clearing."></div>
+<div class="vignette"></div>
+<div id="hurtFlash" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="stats">
+    <div class="stat"><span class="stat-label">Health</span><div class="bar"><div id="barHealth" class="fill health"></div></div></div>
+    <div class="stat"><span class="stat-label">Hunger</span><div class="bar"><div id="barHunger" class="fill hunger"></div></div></div>
+    <div class="stat"><span class="stat-label">Thirst</span><div class="bar"><div id="barThirst" class="fill thirst"></div></div></div>
+    <div class="stat"><span class="stat-label">Stamina</span><div class="bar"><div id="barStamina" class="fill stamina"></div></div></div>
+  </div>
+  <div id="dayPill" class="hud-pill"><span id="dayIcon" aria-hidden="true">☀</span><span id="dayText">Day 1 · Morning</span></div>
+  <div id="inv">
+    <span class="inv-pill" title="Wood">🪵 <span id="invWood">0</span></span>
+    <span class="inv-pill" title="Stone">🪨 <span id="invStone">0</span></span>
+    <span class="inv-pill" title="Berries — press Q to eat">🫐 <span id="invBerries">0</span></span>
+    <span class="inv-pill" title="Leaves">🍃 <span id="invLeaves">0</span></span>
+  </div>
+  <div id="craftBar">
+    <button type="button" id="craftFire" class="craft-btn">🔥 Campfire<span class="cost">3 wood · 2 stone</span></button>
+    <button type="button" id="craftShelter" class="craft-btn">⛺ Shelter<span class="cost">6 wood · 4 leaves</span></button>
+    <button type="button" id="eatBtn" class="craft-btn">🫐 Eat berry<span class="cost">Q</span></button>
+  </div>
+  <div id="hudBtns">
+    <button type="button" id="pauseBtn" title="Pause (Esc)" aria-label="Pause">⏸</button>
+    <button type="button" id="muteBtn" aria-pressed="false" title="Mute (M)" aria-label="Mute">🔊</button>
+  </div>
+</div>
+<div id="crosshair" hidden aria-hidden="true"></div>
+<div id="prompt" hidden></div>
+<div id="toast" hidden aria-live="polite"></div>
+<div id="achToast" hidden aria-live="polite"></div>
+
+<div id="joystick" hidden aria-label="Move joystick"><div id="stick"></div></div>
+<button type="button" id="actionBtn" hidden aria-label="Interact">✋</button>
+<button type="button" id="sprintBtn" hidden aria-pressed="false">Sprint</button>
+
+<section id="startScreen" class="overlay">
+  <div class="card">
+    <p class="eyebrow">Your plane went down in the rainforest</p>
+    <h1>Jungle Survival</h1>
+    <p class="sub">You woke up alone by a river, deep in the jungle. Rescue comes at dawn on the fourth day — if you last that long. Eat, drink, build a fire before dark… and whatever you do, stay near the light at night.</p>
+    <div class="setup-grid">
+      <label class="field">
+        <span>Your name <small>(for the leaderboard)</small></span>
+        <input id="nameInput" name="player-name" type="text" spellcheck="false" maxlength="20" autocomplete="nickname" placeholder="e.g. Numaan" />
+      </label>
+      <div class="field">
+        <span id="diffLabel">Difficulty <small>(score multiplier)</small></span>
+        <div class="seg" role="group" aria-labelledby="diffLabel" id="diffSeg">
+          <button type="button" data-diff="easy" aria-pressed="false">Easy · 0.8×</button>
+          <button type="button" data-diff="normal" aria-pressed="true" class="is-active">Normal · 1×</button>
+          <button type="button" data-diff="hard" aria-pressed="false">Hard · 1.5×</button>
+        </div>
+      </div>
+    </div>
+    <ul class="howto">
+      <li><strong>Move</strong> WASD / arrows · <strong>Look</strong> mouse (click to lock) or drag · <strong>Sprint</strong> Shift</li>
+      <li><strong>E</strong> gather / drink / interact when a prompt shows · <strong>Q</strong> eat a berry</li>
+      <li><strong>1</strong> build campfire (3 wood, 2 stone) · <strong>2</strong> build shelter (6 wood, 4 leaves) · <strong>Esc</strong> pause</li>
+      <li><strong>Touch</strong> left joystick, drag to look, ✋ button to interact</li>
+      <li>Berries grow on bushes, wood on fallen logs, stone in piles, leaves on banana plants. Drink from the river.</li>
+    </ul>
+    <button type="button" id="startBtn" class="primary" disabled>Growing the jungle…</button>
+    <p class="best-line" id="startBest" hidden></p>
+    <div id="achPanel" hidden>
+      <p class="ach-title">Achievements <span id="achCount"></span></p>
+      <ul id="achList"></ul>
+    </div>
+    <p class="home-link"><a href="index.html">← Back to the landing page &amp; leaderboard</a></p>
+  </div>
+</section>
+
+<section id="pauseScreen" class="overlay" hidden>
+  <div class="card">
+    <p class="eyebrow">The jungle waits</p>
+    <h1>Paused</h1>
+    <div class="settings">
+      <div class="field">
+        <span id="qualityLabel">Graphics quality</span>
+        <div class="seg" role="group" aria-labelledby="qualityLabel" id="qualitySeg">
+          <button type="button" data-quality="auto" aria-pressed="true" class="is-active">Auto</button>
+          <button type="button" data-quality="high" aria-pressed="false">High</button>
+          <button type="button" data-quality="low" aria-pressed="false">Low</button>
+        </div>
+      </div>
+      <label class="field">
+        <span>Mouse sensitivity <small id="sensVal">1.0×</small></span>
+        <input id="sensRange" type="range" min="0.4" max="2" step="0.1" value="1" />
+      </label>
+      <label class="check-field">
+        <input id="muteCheck" type="checkbox" /> Mute sound
+      </label>
+    </div>
+    <div class="btn-row">
+      <button type="button" id="resumeBtn" class="primary">Resume</button>
+      <button type="button" id="restartBtn" class="secondary">Restart run</button>
+      <a class="secondary btn-link" href="index.html">Quit to home</a>
+    </div>
+  </div>
+</section>
+
+<section id="endScreen" class="overlay" hidden>
+  <div class="card">
+    <p class="eyebrow" id="endEyebrow">Dawn of day 4</p>
+    <h1 id="endTitle">You survived</h1>
+    <p class="sub" id="endSub">Rescue rotors over the canopy. You made it out of the jungle.</p>
+    <p class="win-time" id="endStats"></p>
+    <p class="score-line" id="endScore"></p>
+    <div id="submitBox">
+      <label class="field">
+        <span>Leaderboard name</span>
+        <input id="endNameInput" name="player-name-end" type="text" spellcheck="false" maxlength="20" autocomplete="nickname" placeholder="Your name" />
+      </label>
+      <button type="button" id="submitScoreBtn" class="secondary">Submit score</button>
+      <p class="submit-status" id="submitStatus" aria-live="polite"></p>
+    </div>
+    <div id="endBoard" hidden>
+      <p class="ach-title">Top survivors</p>
+      <ol class="lb-list" id="endLbList"></ol>
+    </div>
+    <p class="best-line" id="endBest"></p>
+    <div class="btn-row">
+      <button type="button" id="againBtn" class="primary">Play again</button>
+      <button type="button" id="shareBtn" class="secondary">Share score</button>
+      <a class="secondary btn-link" href="index.html#leaderboard">Leaderboard</a>
+    </div>
+  </div>
+</section>
+
+<div id="loading"><div><div class="t">Growing the jungle</div><div class="s">Raising the canopy, carving the river, waking the ruins…</div></div></div>
+<div id="error" role="alert"></div>
+
+<script src="js/leaderboard.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,81 +1,215 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
-<title>Jungle Survival — Survive 3 Days</title>
-<meta name="description" content="A first-person survival game in a realistic code-only 3D jungle. Gather, craft a campfire, and survive three nights." />
-<link rel="stylesheet" href="css/styles.css" />
+<title>Jungle Survival — Survive 3 Days in a Code-Only 3D Jungle</title>
+<meta name="description" content="Your plane went down in the rainforest. Gather, drink, build a fire before dark, and survive 3 days while a jaguar hunts at night. A realistic 3D survival game that runs free in your browser. No download." />
+<meta name="page-type" content="software" />
+<meta name="site-kind" content="gaming" />
+<meta name="theme-color" content="#07130b" />
+<link rel="canonical" href="https://jungle-survival-cyan.vercel.app/" />
+<link rel="icon" href="assets/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Jungle Survival" />
+<meta property="og:title" content="Jungle Survival — Survive 3 Days" />
+<meta property="og:description" content="Lost in a realistic 3D jungle. Gather, craft a campfire, and stay in the light — something hunts at night. Play free in your browser." />
+<meta property="og:url" content="https://jungle-survival-cyan.vercel.app/" />
+<meta property="og:image" content="https://jungle-survival-cyan.vercel.app/assets/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Jungle Survival — Survive 3 Days" />
+<meta name="twitter:description" content="A realistic 3D jungle survival game in your browser. Survive 3 days. The jaguar is waiting for dark." />
+<meta name="twitter:image" content="https://jungle-survival-cyan.vercel.app/assets/og.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/landing.css" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Jungle Survival","genre":"Survival","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"First-person survival in a realistic code-only 3D jungle. Survive 3 days."}
+</script>
 </head>
 <body>
-<div id="scene" aria-label="First-person 3D jungle survival game: dense rainforest, a river, ancient stone ruins and a campfire clearing."></div>
-<div class="vignette"></div>
-<div id="hurtFlash" aria-hidden="true"></div>
-<div id="flash" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
 
-<div id="hud" hidden>
-  <div id="stats">
-    <div class="stat"><span class="stat-label">Health</span><div class="bar"><div id="barHealth" class="fill health"></div></div></div>
-    <div class="stat"><span class="stat-label">Hunger</span><div class="bar"><div id="barHunger" class="fill hunger"></div></div></div>
-    <div class="stat"><span class="stat-label">Thirst</span><div class="bar"><div id="barThirst" class="fill thirst"></div></div></div>
-    <div class="stat"><span class="stat-label">Stamina</span><div class="bar"><div id="barStamina" class="fill stamina"></div></div></div>
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="Jungle Survival home">
+    <span class="brand-mark" aria-hidden="true">🌴</span>
+    <span class="brand-name">JUNGLE<br />SURVIVAL</span>
+  </a>
+  <nav class="nav-links" aria-label="Page">
+    <a href="#leaderboard">Leaderboard</a>
+    <a href="#features">The jungle</a>
+    <a href="#how">How to play</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-nav" href="play.html">Play now</a>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" aria-label="Jungle Survival">
+    <img width="1920" height="1080" class="hero-img" src="assets/shots/hero.jpg" alt="Aerial view over a dense green jungle canopy with a river winding through it at golden hour" fetchpriority="high" />
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="hero-eyebrow reveal">Your plane went down in the rainforest</p>
+      <h1 class="hero-title reveal">JUNGLE<br />SURVIVAL</h1>
+      <p class="hero-sub reveal">Rescue comes at dawn on the fourth day. Eat, drink, build a fire before dark — and stay in the light. Something with glowing eyes hunts at night.</p>
+      <div class="hero-cta reveal">
+        <a class="btn btn-big" href="play.html">▶&ensp;Play free in your browser</a>
+        <a class="btn btn-ghost" href="#leaderboard">See who survived</a>
+      </div>
+      <p class="hero-note reveal">No download · No sign-up · Works on phone and PC</p>
+    </div>
+    <div class="hero-stats" aria-label="Game facts">
+      <div class="hstat"><span class="hstat-num" data-count="3">0</span><span class="hstat-label">days to survive</span></div>
+      <div class="hstat"><span class="hstat-num" data-count="180">0</span><span class="hstat-label">seconds per day</span></div>
+      <div class="hstat"><span class="hstat-num" data-count="1">0</span><span class="hstat-label">jaguar, hunting</span></div>
+      <div class="hstat"><span class="hstat-num" data-count="0">0</span><span class="hstat-label">assets downloaded</span></div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="section lb-section" id="leaderboard" aria-labelledby="lb-h">
+    <div class="wrap lb-grid">
+      <div class="lb-copy">
+        <p class="eyebrow">Hall of survivors</p>
+        <h2 id="lb-h">Who lasted<br />the longest?</h2>
+        <p class="lede">Every run is scored: <strong>1,000 per day</strong> survived, <strong>1 per second</strong> alive, <strong>+5,000</strong> for making it to rescue. Hard mode pays 1.5×. Easy pays 0.8×.</p>
+        <a class="btn" href="play.html">Take your shot</a>
+      </div>
+      <div class="lb-card">
+        <div class="lb-head">
+          <div class="lb-tabs" role="tablist" aria-label="Leaderboard range">
+            <button type="button" class="lb-tab is-active" data-range="all" role="tab" aria-selected="true">All time</button>
+            <button type="button" class="lb-tab" data-range="today" role="tab" aria-selected="false">Today</button>
+          </div>
+          <button type="button" class="lb-refresh" id="lbRefresh" aria-label="Refresh leaderboard">↻</button>
+        </div>
+        <ol class="lb-list" id="lbList" aria-live="polite">
+          <li class="lb-empty">Reading the jungle…</li>
+        </ol>
+        <p class="lb-foot" id="lbFoot">Live scores from real players.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features" aria-labelledby="feat-h">
+    <div class="wrap">
+      <p class="eyebrow">The jungle</p>
+      <h2 id="feat-h">Everything here<br />can kill you.</h2>
+    </div>
+    <div class="wrap feature-rows">
+      <article class="feature reveal">
+        <div class="feature-img"><img width="1600" height="1000" src="assets/shots/jungle.jpg" alt="First-person view pushing through dense ferns and banana leaves" loading="lazy" /></div>
+        <div class="feature-copy">
+          <p class="feature-num">01 — Gather</p>
+          <h3>The jungle feeds you, barely.</h3>
+          <p>Berries on red bushes, wood on fallen logs, stone in piles, leaves on banana plants. Hunger and thirst drain every second you stand still. Raw berries help. Cooked berries help more.</p>
+        </div>
+      </article>
+      <article class="feature feature-flip reveal">
+        <div class="feature-img"><img width="1600" height="1000" src="assets/shots/campfire.jpg" alt="A campfire burning at dusk in a jungle clearing" loading="lazy" /></div>
+        <div class="feature-copy">
+          <p class="feature-num">02 — Craft</p>
+          <h3>Fire is the whole plan.</h3>
+          <p>Three wood, two stone, one campfire. Cook at it, heal beside it, stoke it through the night. Add a shelter of wood and leaves and you might actually sleep.</p>
+        </div>
+      </article>
+      <article class="feature reveal">
+        <div class="feature-img"><img width="1600" height="1000" src="assets/shots/jaguar.jpg" alt="A jaguar's glowing eyes watching from the dark beside campfire light" loading="lazy" /></div>
+        <div class="feature-copy">
+          <p class="feature-num">03 — The night</p>
+          <h3>It circles the firelight.</h3>
+          <p>At night a jaguar stalks the edge of your light, waiting for you to step out. Snakes wait by the river. Dawn is three minutes away and it knows it.</p>
+        </div>
+      </article>
+      <article class="feature feature-flip reveal">
+        <div class="feature-img"><img width="1600" height="1000" src="assets/shots/ruins.jpg" alt="Ancient stone pyramid ruins rising out of the jungle" loading="lazy" /></div>
+        <div class="feature-copy">
+          <p class="feature-num">04 — The world</p>
+          <h3>Code only. No assets.</h3>
+          <p>Every leaf, the river's reflection, the mist, the ruins — generated in code with Three.js, in your browser, in seconds. Nothing was downloaded to build this place.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section class="section how" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow">How to play</p>
+      <h2 id="how-h">Your first day,<br />minute by minute.</h2>
+      <ol class="steps">
+        <li class="reveal"><span class="step-n">1</span><h3>Drink first</h3><p>Thirst drains fastest. The river is east of where you wake. Press <kbd>E</kbd> at the bank.</p></li>
+        <li class="reveal"><span class="step-n">2</span><h3>Gather before noon</h3><p>Logs for wood, piles for stone, red bushes for berries. You need 3 wood and 2 stone for fire.</p></li>
+        <li class="reveal"><span class="step-n">3</span><h3>Build before dusk</h3><p>Press <kbd>1</kbd> for a campfire on dry ground. Cook berries there. Stoke it with spare wood.</p></li>
+        <li class="reveal"><span class="step-n">4</span><h3>Stay in the light</h3><p>When the eyes appear in the dark, do not run. The fire is the only wall you have.</p></li>
+      </ol>
+      <div class="controls reveal" aria-label="Controls">
+        <div><h3>PC</h3><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse look · <kbd>Shift</kbd> sprint · <kbd>E</kbd> interact · <kbd>Q</kbd> eat · <kbd>1</kbd> fire · <kbd>2</kbd> shelter · <kbd>Esc</kbd> pause</p></div>
+        <div><h3>Phone</h3><p>Left joystick to move, drag to look, ✋ button to interact, Sprint toggle to run. Add it to your home screen and it plays like an app.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section gallery-sec" aria-labelledby="gal-h">
+    <div class="wrap">
+      <p class="eyebrow">Postcards from the crash site</p>
+      <h2 id="gal-h">It looks like this.<br />It plays worse for you.</h2>
+    </div>
+    <div class="gallery">
+      <figure class="reveal"><img width="1600" height="1000" src="assets/shots/river.jpg" alt="Sunlight reflecting off the jungle river" loading="lazy" /></figure>
+      <figure class="reveal"><img width="1600" height="1000" src="assets/shots/jungle.jpg" alt="Dense green undergrowth and tall canopy trees" loading="lazy" /></figure>
+      <figure class="reveal"><img width="1600" height="1000" src="assets/shots/ruins.jpg" alt="Moss-covered stone ruins in the rainforest" loading="lazy" /></figure>
+      <figure class="reveal"><img width="1600" height="1000" src="assets/shots/campfire.jpg" alt="Campfire glow against a purple dusk sky" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap faq-wrap">
+      <p class="eyebrow">Before you go in</p>
+      <h2 id="faq-h">Questions from<br />the clearing.</h2>
+      <div class="faq-list">
+        <details><summary>Is it really free? Do I need to install anything?</summary><p>Free, and nothing to install. It runs in your browser — tap Play and you are in the jungle. On a phone you can add it to your home screen for an app-like launch.</p></details>
+        <details><summary>How long is one run?</summary><p>Each day and night together take three minutes. Surviving all three days is about nine minutes — if the jaguar, hunger, thirst and snakes let you.</p></details>
+        <details><summary>How does scoring work?</summary><p>1,000 points per day survived, 1 point per second alive, and a 5,000 bonus for reaching rescue. Easy mode multiplies your score by 0.8, Hard by 1.5. Scores go on the public leaderboard under the name you choose.</p></details>
+        <details><summary>Will it run on my phone?</summary><p>Yes. Quality scales down automatically on weaker GPUs, and you can force Low quality in the pause menu settings. Touch controls are built in.</p></details>
+        <details><summary>Who made this?</summary><p>Numaan Bin Husain, as a code-only 3D experiment: the whole jungle — terrain, river, foliage, ruins, jaguar — is generated with Three.js. No game engine, no downloaded assets.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final" aria-label="Play Jungle Survival">
+    <img width="1600" height="1000" class="final-img" src="assets/shots/jaguar.jpg" alt="" loading="lazy" aria-hidden="true" />
+    <div class="final-shade" aria-hidden="true"></div>
+    <div class="final-inner reveal">
+      <p class="final-line">Dawn is three nights away.</p>
+      <a class="btn btn-big" href="play.html">▶&ensp;Enter the jungle</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <p class="footer-brand">JUNGLE SURVIVAL</p>
+    <nav aria-label="Footer">
+      <a href="play.html">Play</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="https://github.com/iamkorvynn/jungle-survival" rel="noopener">GitHub</a>
+    </nav>
+    <p class="footer-note">Built with Three.js. Every leaf is code.</p>
   </div>
-  <div id="dayPill" class="hud-pill"><span id="dayIcon" aria-hidden="true">☀</span><span id="dayText">Day 1 · Morning</span></div>
-  <div id="inv">
-    <span class="inv-pill" title="Wood">🪵 <span id="invWood">0</span></span>
-    <span class="inv-pill" title="Stone">🪨 <span id="invStone">0</span></span>
-    <span class="inv-pill" title="Berries — press Q to eat">🫐 <span id="invBerries">0</span></span>
-    <span class="inv-pill" title="Leaves">🍃 <span id="invLeaves">0</span></span>
-  </div>
-  <div id="craftBar">
-    <button type="button" id="craftFire" class="craft-btn">🔥 Campfire<span class="cost">3 wood · 2 stone</span></button>
-    <button type="button" id="craftShelter" class="craft-btn">⛺ Shelter<span class="cost">6 wood · 4 leaves</span></button>
-    <button type="button" id="eatBtn" class="craft-btn">🫐 Eat berry<span class="cost">Q</span></button>
-  </div>
-  <button type="button" id="muteBtn" aria-pressed="false" title="Mute (M)">🔊</button>
-</div>
-<div id="crosshair" hidden aria-hidden="true"></div>
-<div id="prompt" hidden></div>
-<div id="toast" hidden aria-live="polite"></div>
+</footer>
 
-<div id="joystick" hidden aria-label="Move joystick"><div id="stick"></div></div>
-<button type="button" id="actionBtn" hidden>✋</button>
-<button type="button" id="sprintBtn" hidden aria-pressed="false">Sprint</button>
-
-<section id="startScreen" class="overlay">
-  <div class="card">
-    <p class="eyebrow">Your plane went down in the rainforest</p>
-    <h1>Jungle Survival</h1>
-    <p class="sub">You woke up alone by a river, deep in the jungle. Rescue comes at dawn on the fourth day — if you last that long. Eat, drink, build a fire before dark… and whatever you do, stay near the light at night.</p>
-    <ul class="howto">
-      <li><strong>Move</strong> WASD / arrows · <strong>Look</strong> mouse (click to lock) or drag · <strong>Sprint</strong> Shift</li>
-      <li><strong>E</strong> gather / drink / interact when a prompt shows · <strong>Q</strong> eat a berry</li>
-      <li><strong>1</strong> build campfire (3 wood, 2 stone) · <strong>2</strong> build shelter (6 wood, 4 leaves)</li>
-      <li><strong>Touch</strong> left joystick, drag to look, ✋ button to interact</li>
-      <li>Berries grow on bushes, wood on fallen logs, stone in piles, leaves on banana plants. Drink from the river.</li>
-    </ul>
-    <button type="button" id="startBtn" class="primary" disabled>Growing the jungle…</button>
-    <p class="best-line" id="startBest" hidden></p>
-  </div>
-</section>
-
-<section id="endScreen" class="overlay" hidden>
-  <div class="card">
-    <p class="eyebrow" id="endEyebrow">Dawn of day 4</p>
-    <h1 id="endTitle">You survived</h1>
-    <p class="sub" id="endSub">Rescue rotors over the canopy. You made it out of the jungle.</p>
-    <p class="win-time" id="endStats"></p>
-    <p class="best-line" id="endBest"></p>
-    <button type="button" id="againBtn" class="primary">Play again</button>
-  </div>
-</section>
-
-<div id="loading"><div><div class="t">Growing the jungle</div><div class="s">Raising the canopy, carving the river, waking the ruins…</div></div></div>
-<div id="error" role="alert"></div>
-
-<script src="js/three.min.js"></script>
-<script src="js/app.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/landing.js"></script>
 </body>
 </html>
