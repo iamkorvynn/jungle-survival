@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Jungle Survival — Survive 3 Days</title>
+<meta name="description" content="A first-person survival game in a realistic code-only 3D jungle. Gather, craft a campfire, and survive three nights." />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div id="scene" aria-label="First-person 3D jungle survival game: dense rainforest, a river, ancient stone ruins and a campfire clearing."></div>
+<div class="vignette"></div>
+<div id="hurtFlash" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="stats">
+    <div class="stat"><span class="stat-label">Health</span><div class="bar"><div id="barHealth" class="fill health"></div></div></div>
+    <div class="stat"><span class="stat-label">Hunger</span><div class="bar"><div id="barHunger" class="fill hunger"></div></div></div>
+    <div class="stat"><span class="stat-label">Thirst</span><div class="bar"><div id="barThirst" class="fill thirst"></div></div></div>
+    <div class="stat"><span class="stat-label">Stamina</span><div class="bar"><div id="barStamina" class="fill stamina"></div></div></div>
+  </div>
+  <div id="dayPill" class="hud-pill"><span id="dayIcon" aria-hidden="true">☀</span><span id="dayText">Day 1 · Morning</span></div>
+  <div id="inv">
+    <span class="inv-pill" title="Wood">🪵 <span id="invWood">0</span></span>
+    <span class="inv-pill" title="Stone">🪨 <span id="invStone">0</span></span>
+    <span class="inv-pill" title="Berries — press Q to eat">🫐 <span id="invBerries">0</span></span>
+    <span class="inv-pill" title="Leaves">🍃 <span id="invLeaves">0</span></span>
+  </div>
+  <div id="craftBar">
+    <button type="button" id="craftFire" class="craft-btn">🔥 Campfire<span class="cost">3 wood · 2 stone</span></button>
+    <button type="button" id="craftShelter" class="craft-btn">⛺ Shelter<span class="cost">6 wood · 4 leaves</span></button>
+    <button type="button" id="eatBtn" class="craft-btn">🫐 Eat berry<span class="cost">Q</span></button>
+  </div>
+  <button type="button" id="muteBtn" aria-pressed="false" title="Mute (M)">🔊</button>
+</div>
+<div id="crosshair" hidden aria-hidden="true"></div>
+<div id="prompt" hidden></div>
+<div id="toast" hidden aria-live="polite"></div>
+
+<div id="joystick" hidden aria-label="Move joystick"><div id="stick"></div></div>
+<button type="button" id="actionBtn" hidden>✋</button>
+<button type="button" id="sprintBtn" hidden aria-pressed="false">Sprint</button>
+
+<section id="startScreen" class="overlay">
+  <div class="card">
+    <p class="eyebrow">Your plane went down in the rainforest</p>
+    <h1>Jungle Survival</h1>
+    <p class="sub">You woke up alone by a river, deep in the jungle. Rescue comes at dawn on the fourth day — if you last that long. Eat, drink, build a fire before dark… and whatever you do, stay near the light at night.</p>
+    <ul class="howto">
+      <li><strong>Move</strong> WASD / arrows · <strong>Look</strong> mouse (click to lock) or drag · <strong>Sprint</strong> Shift</li>
+      <li><strong>E</strong> gather / drink / interact when a prompt shows · <strong>Q</strong> eat a berry</li>
+      <li><strong>1</strong> build campfire (3 wood, 2 stone) · <strong>2</strong> build shelter (6 wood, 4 leaves)</li>
+      <li><strong>Touch</strong> left joystick, drag to look, ✋ button to interact</li>
+      <li>Berries grow on bushes, wood on fallen logs, stone in piles, leaves on banana plants. Drink from the river.</li>
+    </ul>
+    <button type="button" id="startBtn" class="primary" disabled>Growing the jungle…</button>
+    <p class="best-line" id="startBest" hidden></p>
+  </div>
+</section>
+
+<section id="endScreen" class="overlay" hidden>
+  <div class="card">
+    <p class="eyebrow" id="endEyebrow">Dawn of day 4</p>
+    <h1 id="endTitle">You survived</h1>
+    <p class="sub" id="endSub">Rescue rotors over the canopy. You made it out of the jungle.</p>
+    <p class="win-time" id="endStats"></p>
+    <p class="best-line" id="endBest"></p>
+    <button type="button" id="againBtn" class="primary">Play again</button>
+  </div>
+</section>
+
+<div id="loading"><div><div class="t">Growing the jungle</div><div class="s">Raising the canopy, carving the river, waking the ruins…</div></div></div>
+<div id="error" role="alert"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
